@@ -20,6 +20,7 @@ scope path: :internal, module: :internal do
     resource :tax, only: [:show, :update], controller: "tax"
     resources :bank_accounts, only: [:index, :create, :update]
     resource :equity, only: [:update], controller: "equity"
+    resource :github, only: [:show, :create, :destroy], controller: "github"
   end
 
   resources :roles, only: [:index, :show]
@@ -31,6 +32,9 @@ scope path: :internal, module: :internal do
       namespace :settings do
         resource :equity, only: [:show, :update], controller: "equity"
         resource :bank_accounts, only: [:show, :create], controller: "bank_accounts"
+        resource :github, only: [:show, :create, :destroy], controller: "github" do
+          post :available_orgs, on: :collection
+        end
       end
 
       resources :stripe_microdeposit_verifications, only: :create
@@ -41,6 +45,7 @@ scope path: :internal, module: :internal do
 
     resource :switch, only: :create, controller: "switch"
     resource :leave, only: [:destroy], controller: "leave_company"
+    resource :pr_verification, only: [:show], controller: "pr_verifications"
 
     resources :company_updates do
       post :send_test_email, on: :member

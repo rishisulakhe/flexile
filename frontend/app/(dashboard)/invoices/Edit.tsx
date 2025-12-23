@@ -14,6 +14,7 @@ import { DashboardHeader } from "@/components/DashboardHeader";
 import DatePicker from "@/components/DatePicker";
 import { linkClasses } from "@/components/Link";
 import NumberInput from "@/components/NumberInput";
+import PRLinkInput from "@/components/PRLinkInput";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -82,6 +83,7 @@ const dataSchema = z.object({
         quantity: z.string().nullable(),
         hourly: z.boolean(),
         pay_rate_in_subunits: z.number(),
+        github_pr_url: z.string().nullable().optional(),
       }),
     ),
     expenses: z.array(
@@ -191,6 +193,9 @@ const Edit = () => {
         formData.append("invoice_line_items[][quantity]", lineItem.quantity.toString());
         formData.append("invoice_line_items[][hourly]", lineItem.hourly.toString());
         formData.append("invoice_line_items[][pay_rate_in_subunits]", lineItem.pay_rate_in_subunits.toString());
+        if (lineItem.github_pr_url) {
+          formData.append("invoice_line_items[][github_pr_url]", lineItem.github_pr_url);
+        }
       }
       for (const expense of expenses) {
         if (expense.id) {
@@ -446,11 +451,22 @@ const Edit = () => {
               {lineItems.toArray().map((item, rowIndex) => (
                 <TableRow key={rowIndex}>
                   <TableCell>
-                    <Input
+                    <PRLinkInput
                       value={item.description}
-                      placeholder="Description"
+                      placeholder="Description or GitHub PR URL"
                       aria-invalid={item.errors?.includes("description")}
-                      onChange={(e) => updateLineItem(rowIndex, { description: e.target.value })}
+                      onChange={(value, prUrl) =>
+                        updateLineItem(rowIndex, {
+                          description: value,
+                          github_pr_url: prUrl ?? item.github_pr_url,
+                        })
+                      }
+                      onBountyDetected={(bountyCents) => {
+                        if (item.pay_rate_in_subunits === 0) {
+                          updateLineItem(rowIndex, { pay_rate_in_subunits: bountyCents });
+                        }
+                      }}
+                      isAdminView={false}
                     />
                   </TableCell>
                   <TableCell>

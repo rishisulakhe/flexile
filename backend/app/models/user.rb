@@ -66,6 +66,10 @@ class User < ApplicationRecord
     preferred_name.presence || legal_name.presence
   end
 
+  def github_connected?
+    github_uid.present?
+  end
+
   def display_name
     name.presence || display_email
   end

@@ -40,6 +40,7 @@ const companySchema = z.object({
     }),
   ),
   checklistCompletionPercentage: z.number(),
+  githubOrgConnected: z.boolean().optional(),
 });
 
 export const currentUserSchema = z.object({
@@ -80,6 +81,7 @@ export const currentUserSchema = z.object({
         role: z.string().nullable(),
         payRateInSubunits: z.number().nullable(),
         equityPercentage: z.number(),
+        githubConnected: z.boolean().optional(),
       })
       .optional(),
   }),

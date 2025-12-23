@@ -55,6 +55,7 @@ class UserPresenter
         role: worker.role,
         payRateInSubunits: worker.pay_rate_in_subunits,
         equityPercentage: worker.equity_percentage,
+        githubConnected: user.github_connected?,
       }
     end
 
@@ -95,6 +96,7 @@ class UserPresenter
           checklistItems: company.checklist_items(user),
           checklistCompletionPercentage: company.checklist_completion_percentage(user),
           externalId: company.external_id,
+          githubOrgConnected: company.github_org_connected?,
         }
       end,
       id: user.external_id,

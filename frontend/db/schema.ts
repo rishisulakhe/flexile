@@ -746,6 +746,7 @@ export const invoiceLineItems = pgTable(
       .$onUpdate(() => new Date()),
     payRateInSubunits: integer("pay_rate_in_subunits").notNull(),
     payRateCurrency: varchar("pay_rate_currency").default("usd").notNull(),
+    githubPrUrl: varchar("github_pr_url"),
   },
   (table) => [
     index("index_invoice_line_items_on_invoice_id").using("btree", table.invoiceId.asc().nullsLast().op("int8_ops")),
@@ -1638,6 +1639,9 @@ export const companies = pgTable(
     conversionSharePriceUsd: numeric("conversion_share_price_usd"),
     jsonData: jsonb("json_data").notNull().$type<{ flags: string[] }>().default({ flags: [] }),
     inviteLink: varchar("invite_link"),
+    githubOrgId: bigint("github_org_id", { mode: "bigint" }),
+    githubOrgName: varchar("github_org_name"),
+    githubOrgConnectedAt: timestamp("github_org_connected_at", { precision: 6, mode: "date" }),
   },
   (table) => [
     index("index_companies_on_external_id").using("btree", table.externalId.asc().nullsLast().op("text_ops")),
@@ -1694,6 +1698,9 @@ export const users = pgTable(
     sentInvalidTaxIdEmail: boolean("sent_invalid_tax_id_email").notNull().default(false),
     clerkId: varchar("clerk_id"),
     otpSecretKey: varchar("otp_secret_key"),
+    githubUid: varchar("github_uid"),
+    githubUsername: varchar("github_username"),
+    githubConnectedAt: timestamp("github_connected_at", { precision: 6, mode: "date" }),
   },
   (table) => [
     index("index_users_on_confirmation_token").using("btree", table.confirmationToken.asc().nullsLast().op("text_ops")),

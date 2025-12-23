@@ -1,5 +1,6 @@
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GitHubProvider from "next-auth/providers/github";
 import GoogleProvider from "next-auth/providers/google";
 import type { Provider } from "next-auth/providers/index";
 import { z } from "zod";
@@ -105,6 +106,17 @@ export const authOptions = {
         clientSecret: env.GOOGLE_CLIENT_SECRET,
       }),
     ),
+    ExternalProvider(
+      GitHubProvider({
+        clientId: env.GITHUB_CLIENT_ID,
+        clientSecret: env.GITHUB_CLIENT_SECRET,
+        authorization: {
+          params: {
+            scope: "read:user user:email",
+          },
+        },
+      }),
+    ),
   ],
   session: {
     strategy: "jwt",
@@ -125,16 +137,29 @@ export const authOptions = {
     session({ session, token }) {
       return { ...session, user: { ...session.user, ...token, id: token.sub } };
     },
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (!account) return false;
 
       if (account.type !== "oauth" && !isTestEnv) return true;
 
       try {
+        const body: Record<string, string> = {
+          email: user.email ?? "",
+          token: env.API_SECRET_TOKEN,
+        };
+
+        if (account.provider === "github" && profile) {
+          body.provider = "github";
+          body.github_uid = account.providerAccountId;
+          // GitHub profile includes login field
+          const login = "login" in profile && typeof profile.login === "string" ? profile.login : null;
+          body.github_username = login ?? user.name ?? "";
+        }
+
         const response = await fetch(`${process.env.NEXTAUTH_URL}/internal/oauth`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: user.email, token: env.API_SECRET_TOKEN }),
+          body: JSON.stringify(body),
         });
 
         if (!response.ok) {

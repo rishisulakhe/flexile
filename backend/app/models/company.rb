@@ -120,6 +120,10 @@ class Company < ApplicationRecord
 
   def active? = deactivated_at.nil?
 
+  def github_org_connected?
+    github_org_id.present?
+  end
+
   def logo_url
     return logo.url if logo.attached?
 
